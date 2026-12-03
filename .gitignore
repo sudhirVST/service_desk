@@ -1,0 +1,7 @@
+node_modules/
+dist/
+server/.env
+server/irc.db
+server/irc.db-shm
+server/irc.db-wal
+server/uploads/

@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VISD User Manual</title>
+<style>
+  :root {
+    --bg: #f2f4f8;
+    --surface: #ffffff;
+    --surface-alt: #eef1f6;
+    --border: #e2e7ef;
+    --text: #13172a;
+    --text-muted: #4a5168;
+    --text-faint: #8d96ad;
+    --accent: #4361e0;
+    --accent-soft: #eef1fd;
+    --brand: #e8912d;
+    --green: #10b981;
+    --amber: #e8912d;
+    --red: #e05050;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace; }
+  h1, h2, h3, h4 { margin: 0 0 8px; font-weight: 700; letter-spacing: -0.01em; }
+  p { margin: 0 0 14px; color: var(--text-muted); }
+  a { color: var(--accent); }
+
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; max-width: 1400px; margin: 0 auto; }
+
+  .toc {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 28px 18px; border-right: 1px solid var(--border); background: var(--surface);
+  }
+  .toc .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .toc .brand-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(155deg, var(--accent), var(--brand)); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-family: 'SFMono-Regular', monospace; font-weight: 700; font-size: 11px; flex-shrink: 0;
+  }
+  .toc .brand strong { display: block; font-size: 14px; }
+  .toc .brand span { display: block; font-size: 11px; color: var(--text-faint); }
+  .toc nav { display: flex; flex-direction: column; gap: 2px; }
+  .toc .group-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint); font-weight: 700; margin: 16px 0 4px; }
+  .toc .group-label:first-of-type { margin-top: 0; }
+  .toc a { display: block; padding: 6px 10px; border-radius: 7px; color: var(--text-muted); text-decoration: none; font-size: 13.5px; font-weight: 500; }
+  .toc a:hover { background: var(--surface-alt); color: var(--text); }
+
+  .content { padding: 40px 56px 90px; max-width: 900px; }
+  .doc-header { margin-bottom: 36px; }
+  .doc-header .eyebrow { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .doc-header h1 { font-size: 34px; }
+  .doc-header .meta { font-size: 13px; color: var(--text-faint); }
+
+  section { margin-bottom: 52px; scroll-margin-top: 24px; }
+  section h2 { font-size: 24px; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  section h3 { font-size: 17px; margin-top: 28px; }
+
+  .role-badges { display: flex; gap: 8px; margin-bottom: 16px; }
+  .role-badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); }
+
+  .shot {
+    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 2px 8px rgba(19,23,42,0.08); margin: 14px 0 8px;
+  }
+  .shot img { display: block; width: 100%; height: auto; }
+  .caption { font-size: 13px; color: var(--text-faint); margin: 0 0 24px; text-align: center; }
+
+  .callout {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 12px 16px; margin: 16px 0; font-size: 14px; color: var(--text-muted);
+  }
+  .callout b { color: var(--text); }
+  .callout.warn { border-left-color: var(--amber); }
+
+  ol, ul { color: var(--text-muted); padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  li b { color: var(--text); }
+  code { font-family: 'SFMono-Regular', monospace; font-size: 0.88em; background: var(--surface-alt); padding: 1px 5px; border-radius: 4px; color: var(--text); }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13.5px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-faint); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+
+  .badge-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .b-green { background: #ecfdf5; color: #10b981; }
+  .b-amber { background: #fff7ed; color: #e8912d; }
+  .b-red { background: #fef0f0; color: #e05050; }
+  .b-neutral { background: #eef1f6; color: #4a5168; }
+  .b-indigo { background: #eef1fd; color: #4361e0; }
+
+  footer { border-top: 1px solid var(--border); padding: 24px 56px; font-size: 12.5px; color: var(--text-faint); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .toc { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .content { padding: 28px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="toc">
+    <div class="brand">
+      <div class="brand-mark">VISD</div>
+      <div>
+        <strong>VISD Manual</strong>
+        <span>Vasista Infra Service Desk</span>
+      </div>
+    </div>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#signing-in">Signing In</a>
+
+      <div class="group-label">Employee</div>
+      <a href="#emp-service-desk">The Service Desk</a>
+      <a href="#emp-drawer">Tracking a Ticket</a>
+      <a href="#emp-search">Global Search</a>
+
+      <div class="group-label">Network Admin</div>
+      <a href="#admin-nav">Left-Hand Navigation</a>
+      <a href="#admin-create">Creating a Ticket (Self or On Behalf)</a>
+      <a href="#admin-actions">Acting on a Ticket</a>
+      <a href="#admin-approvals">Money-Related Approvals</a>
+      <a href="#admin-visibility">Who Sees What</a>
+      <a href="#admin-assets">Company Assets — Create-Only</a>
+      <a href="#admin-assign-asset">Assign Asset &amp; Recovery</a>
+      <a href="#admin-repair-history">Repair History</a>
+      <a href="#admin-vendor-master">Vendor Master</a>
+      <a href="#admin-laptop-requests">Laptop Requests</a>
+      <a href="#admin-billing">Vendor Bill &amp; Reports</a>
+      <a href="#admin-analytics">Analytics &amp; Audit Log</a>
+
+      <div class="group-label">Vendor</div>
+      <a href="#vendor-repairs">Assigned Repairs &amp; Laptop Dispatch</a>
+
+      <div class="group-label">Reference</div>
+      <a href="#ref-roles">Roles &amp; Permissions</a>
+      <a href="#ref-numbering">Ticket &amp; Request Numbering</a>
+      <a href="#ref-statuses">Ticket Statuses</a>
+      <a href="#ref-laptop-statuses">Laptop Request Statuses</a>
+      <a href="#ref-asset-statuses">Asset Statuses</a>
+      <a href="#ref-sla">SLA Targets</a>
+      <a href="#ref-logins">Demo Logins</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="doc-header">
+      <div class="eyebrow">User Manual</div>
+      <h1>VISD — Vasista Infra Service Desk</h1>
+      <p class="meta">Covers the unified Service Desk (device &amp; software requests), money-related cost approvals, the redesigned Laptop Request workflow, Asset Management (create-only assets, specs, recovery, repair history, billing), and the current visual theme &middot; Version 3.2 &middot; 2026-09-19</p>
+    </div>
+
+    <div class="callout">This revision documents the September 19, 2026 update: <b>Hardware Problems</b> was renamed <b>Device Problems</b> and <b>Infrastructure</b> was renamed <b>Asset Management</b>; assets are now strictly <b>create-only</b> (Add + Delist, no edit/delete) with an Asset Recovery lifecycle, Additional Serial Numbers, and a backdatable Asset Added On date; Laptop Requests were redesigned around a two-path resolution (assign from inventory, or dispatch via vendor) instead of a single vendor-only flow; <b>Assign Asset</b>, <b>Vendor Bill</b>, and <b>Reports</b> are new Asset Management tabs; ticket and software requests now support optional photo attachments; and the whole app was re-themed to a denser, cooler-toned visual system. <b>Network team follow-up requests, same day:</b> Laptop/Mobile assets now use a combined Make &amp; Model field plus RAM/SSD/Processor/Generation/Adaptor spec fields (required on vendor dispatch, optional on a direct add) — also reflected in the bulk-import template; Company Assets gained a <b>Repair History</b> column (health-dot + ticket list per asset), a search box, and a <b>Refresh</b> button (now on every listing screen in the app); the Rent-by-Vendor summary and Monthly Rent column were removed from Company Assets (still available via Vendor Bill/Reports); Asset Added On now shows a time alongside the date; and the vendor's Laptop Request list shows the Network team's config text inline per row. Screenshots throughout are freshly captured from the current app.</div>
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>VISD is the internal IT operations desk for the company: employees raise device problems and software requests through one unified Service Desk, Network Admins triage and approve them (gating anything with a cost behind an explicit approver assignment), vendors work the repair and laptop-dispatch tickets assigned to them, and Asset Management keeps a register of company assets, the vendor master list, and billing reports.</p>
+      <p>Three roles see three different views of the same data:</p>
+      <table>
+        <tr><th>Role</th><th>What they do</th></tr>
+        <tr><td><b>Employee</b></td><td>Raises device problems and software requests, tracks their own tickets, sees which of their assigned devices a new ticket is about.</td></tr>
+        <tr><td><b>Network Admin</b></td><td>Triages every complaint, approves or declines costs, assigns money-related decisions to a specific admin, dispatches laptops to vendors or hands over inventory directly, owns the Vendor Master and Asset register, generates vendor bills and reports, and can log a ticket for themself or on behalf of an employee.</td></tr>
+        <tr><td><b>Vendor</b></td><td>Works only the repair and laptop-dispatch tickets assigned to their vendor account — no visibility into anything else.</td></tr>
+      </table>
+      <p>There are two kinds of Network Admin account: a single <b>primary</b> admin who sees everything for oversight, and any number of other Network Admin accounts (e.g. an Accountant handling cost approvals) who only see tickets that are unassigned, assigned to them, or that they personally triaged — see <a href="#admin-visibility">Who Sees What</a>.</p>
+    </section>
+
+    <section id="signing-in">
+      <h2>Signing In</h2>
+      <p>Open the app and sign in with your work email and password. There is no separate landing dashboard — every role lands directly on the Service Desk page most relevant to them.</p>
+      <div class="shot"><img src="screenshots/01_login.png" alt="VISD login page" /></div>
+      <p class="caption">The sign-in screen.</p>
+    </section>
+
+    <section id="emp-service-desk">
+      <div class="role-badges"><span class="role-badge">Employee</span></div>
+      <h2>The Service Desk</h2>
+      <p>Employees see two items in the left sidebar under Service Desk: <b>Device Problems</b> and <b>Software Requests</b>. One <b>New Request</b> button opens a single modal that covers both — pick the request type first, then fill in the type-specific fields. Both types support attaching an optional screenshot or photo.</p>
+      <div class="shot"><img src="screenshots/02_emp_device_problems_tab.png" alt="Employee's Device Problems tab" /></div>
+      <p class="caption">Device Problems — every ticket you've logged, with live status and SLA.</p>
+
+      <h3>Reporting a Device Problem</h3>
+      <ol>
+        <li>Click <b>New Request</b>, choose <b>Device Problem</b>.</li>
+        <li>The device/serial field auto-loads as a dropdown of the device(s) currently allocated to you — pick the one the problem is about. If nothing is allocated to you yet, this falls back to a free-text field.</li>
+        <li>Pick a category (including <code>Software / OS</code> for non-hardware issues) and severity, describe what's happening, and optionally attach a screenshot or photo.</li>
+        <li>Click <b>Submit Request</b>. Your Network Admin is notified and the ticket enters triage under a shared <code>SD-</code> number (see <a href="#ref-numbering">Ticket &amp; Request Numbering</a>).</li>
+      </ol>
+      <div class="shot"><img src="screenshots/03_emp_new_request_device.png" alt="New Request modal, device type" /></div>
+      <p class="caption">The New Request modal — Device Problem.</p>
+
+      <h3>Requesting Paid Software</h3>
+      <ol>
+        <li>Click <b>New Request</b>, choose <b>Software Request</b>.</li>
+        <li>Give the software's name, an estimated cost if you know it, a short justification, and optionally attach a screenshot.</li>
+        <li>If there's a cost involved, the request must be assigned to a specific Network Admin before it can be approved — until then it just shows as <b>Requested</b>. Free requests (no cost) can be approved and installed by any Network Admin in one step.</li>
+      </ol>
+      <div class="shot"><img src="screenshots/04_emp_new_request_software.png" alt="New Request modal, software type, with attachment field" /></div>
+      <p class="caption">The New Request modal — Software Request, with the optional attachment field.</p>
+      <div class="shot"><img src="screenshots/05_emp_software_tab.png" alt="Employee's Software Requests tab" /></div>
+      <p class="caption">Software Requests — pending, approved, and historical requests, with an Assigned To column.</p>
+      <p>Both Device Problems and Software Requests lists show an <b>Assigned To</b> column once a Network Admin has taken ownership of a money-related decision, so you always know who's handling it.</p>
+    </section>
+
+    <section id="emp-drawer">
+      <h2>Tracking a Ticket</h2>
+      <p>Click any row — or the <b>View</b> link — to open the ticket's detail panel. It shows the full description, a real progress timeline built from what actually happened (not a generic step bar), any attached screenshot, the SLA due date, the quoted repair cost and who it's assigned to for approval when applicable, and a comment thread with whoever is working the ticket.</p>
+      <div class="shot"><img src="screenshots/06_emp_ticket_drawer.png" alt="Ticket detail drawer" /></div>
+      <p class="caption">The ticket detail drawer, with progress timeline, cost, and comments.</p>
+      <div class="callout">Comments are how you and the vendor exchange detail — e.g. a vendor asking for a photo of the damage, or explaining a repair cost.</div>
+    </section>
+
+    <section id="emp-search">
+      <h2>Global Search</h2>
+      <p>Press <code>⌘K</code> (or click the search bar at the top) and type at least two characters. Results are grouped by type — tickets, software requests, and (Network Admin only) assets — and scoped to what your role can see.</p>
+      <div class="shot"><img src="screenshots/07_global_search.png" alt="Global search results" /></div>
+      <p class="caption">Searching "Dell" returns matching tickets.</p>
+    </section>
+
+    <section id="admin-nav">
+      <div class="role-badges"><span class="role-badge">Network Admin</span></div>
+      <h2>Left-Hand Navigation</h2>
+      <p>Network Admin's Service Desk uses a left-hand drill-down sidebar under one "Service Desk" heading, in this order: <b>Analytics</b>, <b>Asset Management</b>, <b>Device Problems</b>, <b>Software Requests</b>. The Device Problems and Software Requests tables both have a status filter and a search box, and both show an <b>Assigned To</b> column so it's clear at a glance who owns each money-related decision. Your account (avatar, name, role, and Sign Out) lives at the bottom of the sidebar, not the top header.</p>
+      <div class="callout">Every listing screen in the app — Device Problems, Software Requests, Analytics, every Asset Management tab, and the Vendor's Laptop Request list — has a small circular <b>Refresh</b> button next to its filter bar. It re-fetches that screen's data in place, for the rare case something elsewhere in the app changed the list and it hasn't picked that up yet.</div>
+      <div class="shot"><img src="screenshots/08_admin_device_problems_tab.png" alt="Admin's Device Problems tab, showing the sidebar drill-down nav" /></div>
+      <p class="caption">The full triage queue, with the left-hand sidebar nav and the Assigned To column populated for tickets a Network Admin has taken ownership of.</p>
+      <div class="shot"><img src="screenshots/10_admin_software_tab.png" alt="Admin's Software Requests tab" /></div>
+      <p class="caption">Software Requests — status filter, search box, and Assigned To column.</p>
+    </section>
+
+    <section id="admin-create">
+      <h2>Creating a Ticket — For Yourself or On Behalf of an Employee</h2>
+      <p>Network Admin also gets the <b>New Request</b> button on Device Problems and Software Requests. The same modal as the Employee view opens, with one extra field: <b>Assign To</b> — a search-and-select box defaulting to <b>Myself</b>. Type an employee's name to filter, or leave it on Myself to log the ticket under your own account. This is meant for cases reported over phone or in person rather than through the employee's own login.</p>
+      <div class="shot"><img src="screenshots/09_admin_new_request_assign_to.png" alt="Assign To search-select in the New Request modal" /></div>
+      <p class="caption">The Assign To search-select field, defaulting to Myself.</p>
+      <p>A ticket created this way belongs to whoever it was logged for — it shows up in that employee's own "your requests" list exactly as if they'd raised it themselves.</p>
+    </section>
+
+    <section id="admin-actions">
+      <h2>Acting on a Ticket</h2>
+      <p>Open any ticket to see the actions available for its current status:</p>
+      <ul>
+        <li><b>Logged / Triage</b> — Resolve at Triage, Escalate to Vendor, or Reject the ticket.</li>
+        <li><b>Cost Approval Pending</b> — must be assigned to a specific Network Admin first (see <a href="#admin-approvals">Money-Related Approvals</a>); that person then Approves or Declines the vendor's repair cost quote.</li>
+        <li><b>Replacement Recommended</b> — Approve the replacement, or request repair anyway.</li>
+        <li><b>Reassignment Requested</b> — Pick a different vendor to reassign the ticket to.</li>
+        <li><b>In progress with a vendor</b> — read-only; you'll see "Awaiting update from &lt;vendor&gt;".</li>
+      </ul>
+      <p>Select rows with the checkboxes to <b>Export Selected (CSV)</b> — useful for sharing a filtered list outside the app.</p>
+      <div class="shot"><img src="screenshots/11_admin_cost_assign_ui.png" alt="Ticket detail showing an unassigned cost decision" /></div>
+      <p class="caption">A ticket sitting on a repair-cost decision, opened from the triage queue.</p>
+    </section>
+
+    <section id="admin-approvals">
+      <h2>Money-Related Approvals — Assign Before You Approve</h2>
+      <p>Anything that involves spending money — a Software Request with an estimated cost, or a Device ticket with a vendor-quoted repair cost — must be assigned to one specific Network Admin before anyone can approve or decline it. This is enforced by the server, not just the UI: only the assigned admin's account can call approve/decline for that item, and the decision is permanently attributed (who decided it, and when) on the record itself.</p>
+      <ul>
+        <li><b>To assign</b>: open the item while it's unassigned, pick a Network Admin from the assign dropdown, and confirm. It now shows <b>Assigned To — &lt;name&gt;</b> everywhere (list column, detail view, and the requester's own view).</li>
+        <li><b>Free software requests</b> (no estimated cost) skip this entirely — any Network Admin can hit <b>Approve &amp; Install</b>, which both approves and provisions in one step.</li>
+        <li><b>A new cost quote resets the assignment.</b> If a vendor's repair cost quote is declined and they come back with a new one, the previous approver assignment is cleared and it has to be assigned again before the new quote can be decided.</li>
+      </ul>
+    </section>
+
+    <section id="admin-visibility">
+      <h2>Who Sees What — Primary Admin vs. Other Network Admin Accounts</h2>
+      <p>One Network Admin account is marked <b>primary</b> and always sees every Device ticket and Software Request, for full oversight. Every other Network Admin account (for example, an Accountant handling cost decisions) only sees an item if:</p>
+      <ul>
+        <li>it is <b>unassigned</b> — nobody has claimed it yet, so it's still up for grabs, or</li>
+        <li>it is <b>assigned to them</b> for a money decision, or</li>
+        <li><b>they personally triaged it</b> — resolved it at Triage, escalated it, rejected it, reassigned it, or decided a replacement, even if no cost was ever involved.</li>
+      </ul>
+      <p>In other words, a ticket that a different admin already handled — approved, rejected, escalated, or resolved — quietly drops out of every other non-primary admin's list once it's theirs, so nobody's queue fills up with items that aren't actionable to them. The primary admin's queue is unaffected by any of this and always shows everything.</p>
+    </section>
+
+    <section id="admin-assets">
+      <h2>Asset Management — Company Assets (Create-Only)</h2>
+      <p>Asset Management (renamed from "Infrastructure") has six tabs: <b>Company Assets</b>, <b>Assign Asset</b>, <b>Vendor Master</b>, <b>Laptop Requests</b>, <b>Vendor Bill</b>, and <b>Reports</b>.</p>
+      <div class="callout warn"><b>Assets are create-only.</b> There is no edit and no delete — only <b>+ Add</b> to register a new asset, and <b>Delist</b> (with a confirmation prompt) to soft-remove one from active lists while preserving its full history. Reassigning an asset to a different employee is a separate action under the <b>Assign Asset</b> tab, never a field edit here.</div>
+      <div class="shot"><img src="screenshots/13_admin_company_assets_tab.png" alt="Asset Management - Company Assets tab" /></div>
+      <p class="caption">Company Assets — search box, status, specs, Asset Added On (with time), In Use duration, and Repair History. Delist is a real button with a confirmation prompt.</p>
+      <p>A plain-text <b>search box</b> filters the list by serial, make/model, category, vendor, or assigned employee. The <b>Rent by Vendor</b> summary and the <b>Monthly Rent</b> column that used to sit here were removed to declutter this screen — monthly rent is still fully available under <a href="#admin-billing">Vendor Bill and Reports</a>.</p>
+      <p>Click <b>+ Add</b> to register a new asset: pick the Device Type, optionally give a service vendor/monthly rent, an <b>Additional Serial Numbers</b> field (e.g. an IMEI or a charger's serial), and an <b>Asset Added On</b> date — a real date picker defaulting to today, which can be backdated for onboarding older inventory (displayed with the time it was added alongside the date, e.g. "2026-09-19, 4:23PM"). If you select "Owned" as the vendor, you can also capture a real Purchase Date; otherwise the Asset Added On date is what the <b>In Use</b> column's duration is computed from. The serial number itself is never typed in — it's generated automatically from the device type, e.g. <code>VA-LAP-10024</code> for a laptop.</p>
+      <p><b>For Laptop and Mobile</b>, Make and Model are entered as one combined field (e.g. <code>DELL INSPIRON 2234</code>) instead of two separate ones, and five extra spec fields appear: <b>RAM</b>, <b>SSD</b>, <b>Processor</b>, <b>Generation</b>, and <b>Adaptor</b> — all plain text, since these vary too much across vendors to usefully restrict. Every other device type keeps the original separate Make/Model fields and skips the specs. Whatever you enter shows as a compact line under Make/Model in the list.</p>
+      <div class="shot"><img src="screenshots/14_admin_add_asset_modal.png" alt="Add Asset modal with combined Make & Model and spec fields" /></div>
+      <p class="caption">The Add Asset modal for a Laptop — combined Make &amp; Model, plus RAM/SSD/Processor/Generation/Adaptor.</p>
+      <div class="callout">These same five spec fields (plus Make &amp; Model) can also be entered by a <b>vendor</b> when they fulfill a Laptop Request — see <a href="#vendor-repairs">Assigned Repairs &amp; Laptop Dispatch</a>. On a direct Add Asset they're optional; on the vendor's fulfillment form they're <b>required</b>, so a laptop dispatched by a vendor is always fully specified.</div>
+      <h4>Bulk-importing assets from Excel</h4>
+      <ol>
+        <li>Click <b>Download Template</b> to get a starter <code>.xlsx</code> with the expected columns: Serial, Make &amp; Model, Additional Serial Numbers, RAM, SSD, Processor, Generation, Adaptor, Assigned Employee, Status, Vendor, Monthly Rent, Purchase Date, Notes.</li>
+        <li>Fill in your rows.</li>
+        <li>Click <b>Import Excel</b> and choose the file.</li>
+      </ol>
+      <div class="callout">Import matches rows by <b>Serial</b> — re-importing an edited sheet updates existing assets instead of duplicating them, so it's safe to re-run after fixing a mistake. Bulk import is the one path where you provide the serial number yourself, since it's meant for onboarding real existing inventory. It always imports as category <b>Laptop</b>, and Make &amp; Model is one combined column here too, matching the Add Asset form.</div>
+    </section>
+
+    <section id="admin-assign-asset">
+      <h3>Assign Asset &amp; Asset Recovery</h3>
+      <p>The <b>Assign Asset</b> tab is a dedicated, searchable full list of every asset and who (if anyone) currently holds it — mapping is a separate action from creation, not an inline edit. Each row's action button changes with its state:</p>
+      <ul>
+        <li><b>Assign</b> (unassigned assets) or <b>Reassign</b> (already-held assets) opens a modal to pick an employee. The picker only ever offers <b>unassigned</b> assets to choose from — plus the specific asset you clicked Reassign on — so you can never accidentally hand out a laptop someone else is still using.</li>
+        <li><b>Initiate Recovery</b> — starts recovering an assigned asset (e.g. an employee is leaving). The asset moves to a <b>Recovery Initiated</b> status, stays attributed to its current holder, and is blocked from reassignment until recovered.</li>
+        <li><b>Mark Recovered</b> — once the physical unit is back, this returns it to <b>Active</b> and unassigned, attributed to whichever Network Admin recorded it.</li>
+      </ul>
+      <div class="shot"><img src="screenshots/15_admin_assign_asset_tab.png" alt="Assign Asset tab with button-styled Reassign, Initiate Recovery actions" /></div>
+      <p class="caption">Assign Asset — full searchable list, with Reassign/Initiate Recovery as proper buttons.</p>
+      <div class="shot"><img src="screenshots/16_admin_assign_modal.png" alt="Assign Asset modal" /></div>
+      <p class="caption">Mapping an asset to an employee — Search employee by name, then confirm.</p>
+    </section>
+
+    <section id="admin-repair-history">
+      <h3>Repair History</h3>
+      <p>Every row in Company Assets has a <b>Repair History</b> column: a colored health dot plus a <b>View (n)</b> button, where <code>n</code> is how many Device Problem tickets have ever been logged against that asset's serial number. Click <b>View</b> to open a popup listing each ticket — its ID, category, who reported it, its current status, and when it was logged.</p>
+      <p>Hover the dot itself to see the legend as a tooltip:</p>
+      <table>
+        <tr><th>Dot color</th><th>Meaning</th></tr>
+        <tr><td><span class="badge-pill b-green">Green</span></td><td>0–2 issues logged — nothing concerning yet.</td></tr>
+        <tr><td><span class="badge-pill b-amber">Amber</span></td><td>3–4 issues logged — worth keeping an eye on.</td></tr>
+        <tr><td><span class="badge-pill b-red">Red</span></td><td>5 or more issues logged — a strong candidate for replacement rather than another repair.</td></tr>
+      </table>
+      <div class="shot"><img src="screenshots/13b_admin_repair_history_modal.png" alt="Repair History popup for an asset" /></div>
+      <p class="caption">The Repair History popup — empty here since this particular asset has no tickets against it yet.</p>
+    </section>
+
+    <section id="admin-vendor-master">
+      <h3>Vendor Master</h3>
+      <div class="shot"><img src="screenshots/17_admin_vendor_master.png" alt="Vendor Master tab" /></div>
+      <p class="caption">Vendor Master — every vendor your company works with.</p>
+      <p>The list of vendors your company works with — name, specialty, contact name, phone, and email. Network Admin can add a vendor here and optionally create a login for them in the same step, so the vendor can sign in and see their assigned repair/dispatch queue immediately.</p>
+    </section>
+
+    <section id="admin-laptop-requests">
+      <h3>Laptop Requests — Two Resolution Paths</h3>
+      <p>Dispatching a laptop to an employee starts with a simple intake, then branches:</p>
+      <ol>
+        <li><b>New Laptop Request</b> — pick the employee, their contact number, designation, request type (Functional/Technical), and work location. No device details or vendor yet — the request lands in <b>Assessment</b> so you can follow up by phone.</li>
+        <li>From Assessment, click <b>Assign</b> to open one modal with a dropdown between two resolution paths:
+          <ul>
+            <li><b>From Inventory</b> — pick an existing unassigned asset. This hands it over and closes the request as <b>Completed</b> in one step — no vendor involved.</li>
+            <li><b>From Vendor</b> — pick a vendor and enter the laptop config/details here (not at intake). The request moves to <b>Assigned</b> and appears in that vendor's own queue.</li>
+          </ul>
+        </li>
+        <li><b>Vendor fulfills</b> — the vendor uploads photos of the laptop and packaging, delivery tracking details, and any comments. Status moves to <b>Fulfilled</b>, and VISD automatically registers a real Asset record mapped to that employee.</li>
+        <li><b>Close</b> — a separate, explicit step where you confirm the employee actually received it, moving the request to <b>Completed</b>.</li>
+      </ol>
+      <div class="shot"><img src="screenshots/18_admin_laptop_requests_tab.png" alt="Laptop Requests tab with button-styled Assign action" /></div>
+      <p class="caption">Laptop Requests — status filter defaulting to "Needs Assessment," Assign as a real button.</p>
+      <div class="shot"><img src="screenshots/16c_admin_laptop_assign_modal_vendor.png" alt="Unified Assign modal for a laptop request, From Vendor mode" /></div>
+      <p class="caption">The unified Assign modal — a plain dropdown between From Inventory and From Vendor (no numbering).</p>
+    </section>
+
+    <section id="admin-billing">
+      <h3>Vendor Bill &amp; Reports</h3>
+      <p><b>Vendor Bill</b> generates a per-vendor line-item bill for a chosen billing month (a plain dropdown picker, not a calendar widget) — based on active assets only, delisted assets excluded. It shows a company letterhead (name, address, billing period) above the line items, and an <b>Export CSV</b> button.</p>
+      <div class="shot"><img src="screenshots/19_admin_vendor_bill.png" alt="Vendor Bill tab with company letterhead" /></div>
+      <p class="caption">Vendor Bill — vendor + month pickers, letterhead header, line items, CSV export.</p>
+      <p><b>Reports</b> has three sub-views, each with its own header/export where applicable: <b>Monthly Billing — Vendor Wise</b> (all vendors rolled up for the chosen month), <b>Active Employees &amp; Assets</b> (one row per employee-asset pair), and <b>Pending Recovery</b> (assets currently in Recovery Initiated, with lapsed age highlighted once it crosses a week).</p>
+      <div class="shot"><img src="screenshots/20_admin_reports.png" alt="Reports tab, Monthly Billing sub-view" /></div>
+      <p class="caption">Reports — Monthly Billing sub-view, with the same letterhead-style header.</p>
+    </section>
+
+    <section id="admin-analytics">
+      <h2>Analytics &amp; Audit Log</h2>
+      <p>The Analytics tab gives Network Admin a KPI strip (open/resolved complaints, total/allocated assets, pending software/cost approvals, laptop requests in progress), an assets-pending-recovery count, a complaint status/severity distribution, a recent activity feed, an "employees holding more than one laptop" callout, trend charts built from real ticket data, and a full <b>Audit Log</b> at the very bottom of the page — every meaningful action across complaints, software requests, assets, and laptop requests, attributed to who did it (with a stored user id, not just a display name) and when. Click <b>Export CSV</b> for the full history.</p>
+      <ul>
+        <li><b>Monthly Tickets</b> — real count of device tickets logged per month, last 6 months.</li>
+        <li><b>Average Ticket Closure Time</b> — real average hours from logged to resolved, by the month each ticket closed.</li>
+        <li><b>Repeat Complaints — Same Device, Same Month</b> — flags any asset with two or more complaints logged in the same calendar month. A device showing up here repeatedly is a candidate for replacement rather than another repair.</li>
+        <li><b>Employees Holding More Than One Laptop</b> — a quick check for a spare or unreturned laptop that should probably be recovered.</li>
+      </ul>
+      <div class="shot"><img src="screenshots/12_admin_analytics.png" alt="Network Admin analytics section" /></div>
+      <p class="caption">The Analytics tab: KPI strip, status distribution, recent activity, employees-with-multiple-laptops, trend charts, and the audit log.</p>
+    </section>
+
+    <section id="vendor-repairs">
+      <div class="role-badges"><span class="role-badge">Vendor</span></div>
+      <h2>Assigned Repairs &amp; Laptop Dispatch</h2>
+      <p>A vendor account only ever sees work assigned to them, split across two sub-tabs (this page is called <b>Device Complaints</b>, not Service Desk, since a vendor never creates tickets):</p>
+      <ul>
+        <li><b>Assigned Repairs</b> — the usual repair queue: Start Repair, Quote Repair Cost if the fix isn't straightforward, Awaiting Parts if blocked on a spare part, or Cannot Repair / Wrong Vendor if the unit needs a different outcome.</li>
+        <li><b>Laptop Request</b> — a single combined list (status shown per row, no more separate Awaiting-Dispatch/Dispatched sections). Each row shows the Network Admin's laptop config text right under the employee's name, so you can see what's needed without opening anything. Click <b>View</b> to open the full detail — for a request still awaiting dispatch, this is where you enter <b>Make &amp; Model</b> and the same <b>RAM/SSD/Processor/Generation/Adaptor</b> fields a Network Admin would enter for a direct Add Asset (all six are <b>required</b> here — Submit stays disabled until they're filled), upload at least one photo of the laptop and its packaging, enter delivery tracking details, and add any comments, then submit to mark it fulfilled; for an already-dispatched one, it shows the tracking info, comments, and photos you submitted.</li>
+      </ul>
+      <div class="shot"><img src="screenshots/21_vendor_repairs_tab.png" alt="Vendor's assigned repairs" /></div>
+      <p class="caption">A vendor's view — only their own assigned repair tickets.</p>
+      <div class="shot"><img src="screenshots/22_vendor_laptop_requests_tab.png" alt="Vendor's combined laptop request list" /></div>
+      <p class="caption">The Laptop Request sub-tab — combined list, config text visible per row, and a View action.</p>
+      <div class="shot"><img src="screenshots/18b_vendor_fulfill_specs.png" alt="Vendor fulfill form with Make & Model and spec fields" /></div>
+      <p class="caption">Fulfilling a request still awaiting dispatch — Make &amp; Model plus the same spec fields as a direct Add Asset, all required (red asterisk).</p>
+      <div class="shot"><img src="screenshots/23_vendor_laptop_request_view.png" alt="Vendor's laptop request detail modal" /></div>
+      <p class="caption">The View modal for a fulfilled request — config, tracking, and uploaded photos.</p>
+    </section>
+
+    <section id="ref-roles">
+      <h2>Reference — Roles &amp; Permissions</h2>
+      <table>
+        <tr><th></th><th>Employee</th><th>Network Admin</th><th>Vendor</th></tr>
+        <tr><td>Device / Software requests</td><td>Create own, view own</td><td>Create for self/others, view + act per <a href="#admin-visibility">visibility rules</a></td><td>No access</td></tr>
+        <tr><td>Cost approvals</td><td>No access</td><td>Only the assigned approver can decide</td><td>No access (quotes the cost, doesn't approve it)</td></tr>
+        <tr><td>Laptop Requests</td><td>No access (sees the resulting asset once fulfilled)</td><td>Create, assign from inventory or to a vendor, close</td><td>Fulfill (photos + tracking) for requests assigned to them</td></tr>
+        <tr><td>Assets, Vendor Master, Billing</td><td>No access (employees can only see their own assigned device via the ticket form)</td><td>Full access — create-only assets, Assign Asset, recovery, Vendor Bill, Reports</td><td>No access</td></tr>
+        <tr><td>Comments on a ticket</td><td>Read own tickets</td><td>Read + post on any</td><td>Read + post on assigned</td></tr>
+      </table>
+    </section>
+
+    <section id="ref-numbering">
+      <h2>Reference — Ticket &amp; Request Numbering</h2>
+      <p>Device tickets and Software Requests share one numbering sequence with the prefix <code>SD-</code> (e.g. <code>SD-3048</code>) — numbers are never ambiguous between the two, since they're drawn from the same counter. Laptop Requests use their own <code>LR-</code> prefix, since dispatch is a separate workflow from Service Desk triage.</p>
+    </section>
+
+    <section id="ref-statuses">
+      <h2>Reference — Ticket Statuses</h2>
+      <table>
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td><span class="badge-pill b-neutral">Logged</span></td><td>Just created, awaiting triage.</td></tr>
+        <tr><td><span class="badge-pill b-amber">L2 Vendor Assigned</span></td><td>Escalated to a vendor, work not yet started.</td></tr>
+        <tr><td><span class="badge-pill b-amber">Cost Approval Pending</span></td><td>Vendor quoted a repair cost — must be assigned to a Network Admin, then approved or declined.</td></tr>
+        <tr><td><span class="badge-pill b-indigo">In Repair</span></td><td>Vendor is actively working the repair.</td></tr>
+        <tr><td><span class="badge-pill b-amber">Awaiting Parts</span></td><td>Repair paused, waiting on a spare part.</td></tr>
+        <tr><td><span class="badge-pill b-red">Replacement Recommended</span></td><td>Vendor says it can't be repaired — waiting on Network Admin.</td></tr>
+        <tr><td><span class="badge-pill b-amber">Reassignment Requested</span></td><td>Vendor can't service this asset — waiting on Network Admin to pick another.</td></tr>
+        <tr><td><span class="badge-pill b-green">Resolved</span></td><td>Closed — repaired or replaced.</td></tr>
+        <tr><td><span class="badge-pill b-neutral">Rejected</span></td><td>Closed as invalid or duplicate, without vendor involvement.</td></tr>
+      </table>
+      <p>Software Requests use a simpler set: <span class="badge-pill b-neutral">Requested</span> → <span class="badge-pill b-indigo">Approved</span> → <span class="badge-pill b-green">Provisioned</span>, or <span class="badge-pill b-red">Declined</span> at any point before provisioning.</p>
+    </section>
+
+    <section id="ref-laptop-statuses">
+      <h2>Reference — Laptop Request Statuses</h2>
+      <table>
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td><span class="badge-pill b-amber">Assessment</span></td><td>Logged by Network Admin — intake only, no device/vendor details yet.</td></tr>
+        <tr><td><span class="badge-pill b-indigo">Assigned</span></td><td>Dispatched to a vendor — waiting on them to fulfill (the "from inventory" path skips this entirely).</td></tr>
+        <tr><td><span class="badge-pill b-green">Fulfilled</span></td><td>Vendor shared photos and tracking — a real asset is now registered and mapped to the employee. Waiting on Network Admin to close.</td></tr>
+        <tr><td><span class="badge-pill b-green">Completed</span></td><td>Closed — either instantly via "From Inventory," or explicitly by the admin after a vendor's dispatch.</td></tr>
+      </table>
+    </section>
+
+    <section id="ref-asset-statuses">
+      <h2>Reference — Asset Statuses</h2>
+      <table>
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td><span class="badge-pill b-green">Active</span></td><td>In service — assigned or available.</td></tr>
+        <tr><td><span class="badge-pill b-indigo">In Repair</span></td><td>Currently with a service vendor for repair.</td></tr>
+        <tr><td><span class="badge-pill b-amber">Recovery Initiated</span></td><td>A Network Admin has started recovering this asset from its current holder — blocked from reassignment until Mark Recovered.</td></tr>
+        <tr><td><span class="badge-pill b-neutral">Delisted</span></td><td>Soft-removed from active lists (the only way to "remove" an asset) — history preserved for reporting.</td></tr>
+      </table>
+      <div class="callout">Technical note for whoever ports this into Synapse TMS: TMS has its own, separate office asset-tracking work in progress there. The two are being kept deliberately independent — different entity, different status names, different admin role wiring — rather than merged, so changes to one can never affect the other. See <code>OFBIZ_PORTING_GUIDE.md</code> §1/§5 for the full naming scheme (2026-09-22).</div>
+    </section>
+
+    <section id="ref-sla">
+      <h2>Reference — SLA Targets</h2>
+      <p>Each device ticket gets a due date the moment it's logged, based on severity. The clock pauses whenever the ticket is blocked on someone else's decision (Cost Approval Pending, Replacement Recommended, Reassignment Requested, Awaiting Parts) so a slow approval doesn't count against whoever is doing the actual work.</p>
+      <table>
+        <tr><th>Priority</th><th>Target</th></tr>
+        <tr><td><span class="badge-pill b-red">High</span></td><td>8 hours</td></tr>
+        <tr><td><span class="badge-pill b-amber">Medium</span></td><td>72 hours</td></tr>
+        <tr><td><span class="badge-pill b-neutral">Low</span></td><td>120 hours</td></tr>
+      </table>
+      <div class="callout warn">The clock runs on a 24/7 calendar basis, not business hours — this is a deliberate simplification, not a bug.</div>
+    </section>
+
+    <section id="ref-logins">
+      <h2>Reference — Demo Logins</h2>
+      <table>
+        <tr><th>Role</th><th>Email</th><th>Password</th><th>Notes</th></tr>
+        <tr><td>Employee</td><td class="mono">emp@irc.local</td><td class="mono">Employee@123</td><td>Ananya Rao</td></tr>
+        <tr><td>Network Admin (primary)</td><td class="mono">admin@irc.local</td><td class="mono">Admin@123</td><td>Sees every ticket/request for oversight</td></tr>
+        <tr><td>Network Admin (other)</td><td class="mono">accountant@irc.local</td><td class="mono">Accountant@123</td><td>Scoped visibility — see <a href="#admin-visibility">Who Sees What</a></td></tr>
+        <tr><td>Vendor</td><td class="mono">vendor@irc.local</td><td class="mono">Vendor@123</td><td>Dell Tech Support</td></tr>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<footer>VISD — Vasista Infra Service Desk &middot; User Manual v3.2 &middot; Generated 2026-09-19</footer>
+</body>
+</html>
